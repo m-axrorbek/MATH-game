@@ -48,8 +48,15 @@
         </div>
 
         <main class="game-app" aria-label="Math game">
-            <section class="problem-panel" aria-live="polite">
-                <h2 id="mathProblem">0 + 0 = ?</h2>
+            <section class="problem-panel">
+                <div class="timer-row" aria-label="Qolgan vaqt">
+                    <span class="timer-track" aria-hidden="true">
+                        <span class="timer-bar" id="timerBar"></span>
+                    </span>
+                    <strong class="timer-text" id="timerText">10s</strong>
+                </div>
+
+                <h2 id="mathProblem" aria-live="polite">0 + 0 = ?</h2>
             </section>
 
             <section class="answer-board" aria-label="Javob variantlari">
@@ -67,6 +74,23 @@
                 <strong id="loaderText">O'yin yuklanmoqda...</strong>
             </div>
         </div>
+    </div>
+
+    <div class="intro-overlay is-visible" id="introOverlay" aria-hidden="false">
+        <section class="intro-panel" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introCopy">
+            <p class="intro-eyebrow">Matematik o'yin</p>
+            <h1 class="intro-title" id="introTitle">Hisobla va top</h1>
+            <p class="intro-copy" id="introCopy">
+                Har bir savol uchun 10 sekund vaqt beriladi. Javobni tez tanlang, vaqt tugasa keyingi savolga o'tiladi.
+            </p>
+
+            <ul class="intro-list">
+                <li>3 ta xatodan keyin to'g'ri javob ko'rsatiladi.</li>
+                <li>Daraja va ovozni sozlamalardan o'zgartirish mumkin.</li>
+            </ul>
+
+            <button class="primary-button" id="startGameButton" type="button">Boshlash</button>
+        </section>
     </div>
 
     <audio id="winAudio" src="audio/Correct.m4a" preload="auto"></audio>

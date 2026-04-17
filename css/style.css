@@ -38,6 +38,7 @@ select {
 }
 
 h2,
+h1,
 p {
     margin: 0;
 }
@@ -199,6 +200,8 @@ p {
 .problem-panel {
     width: 100%;
     padding: 16px 18px;
+    display: grid;
+    gap: 12px;
     border: 1px solid rgba(255, 210, 63, 0.24);
     border-radius: 8px;
     background: linear-gradient(145deg, rgba(35, 29, 18, 0.88), rgba(18, 22, 18, 0.92));
@@ -206,6 +209,46 @@ p {
         inset 0 1px 0 rgba(255, 255, 255, 0.05),
         0 16px 32px rgba(255, 210, 63, 0.06);
     text-align: center;
+}
+
+.timer-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 10px;
+}
+
+.timer-track {
+    height: 5px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgba(255, 250, 240, 0.11);
+}
+
+.timer-bar {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--success), var(--accent));
+    transform: scaleX(1);
+    transform-origin: left center;
+    transition:
+        transform 120ms linear,
+        background-color 160ms ease;
+}
+
+.timer-bar.is-low {
+    background: linear-gradient(90deg, var(--danger), var(--accent));
+}
+
+.timer-text {
+    min-width: 32px;
+    color: var(--accent);
+    font-size: 0.88rem;
+    line-height: 1;
+    text-align: right;
 }
 
 #mathProblem {
@@ -323,6 +366,101 @@ p {
 .loader-copy strong {
     font-size: 0.98rem;
     line-height: 1.2;
+}
+
+.intro-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    background: rgba(9, 11, 10, 0.78);
+    backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+        opacity 180ms ease,
+        visibility 180ms ease;
+}
+
+.intro-overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.intro-panel {
+    width: min(100%, 420px);
+    padding: 20px;
+    display: grid;
+    gap: 14px;
+    border: 1px solid rgba(255, 210, 63, 0.28);
+    border-radius: 8px;
+    background: linear-gradient(145deg, rgba(32, 29, 21, 0.98), rgba(16, 22, 19, 0.98));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 22px 48px rgba(0, 0, 0, 0.22);
+}
+
+.intro-eyebrow {
+    color: var(--accent-cool);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0;
+    text-transform: uppercase;
+}
+
+.intro-title {
+    color: var(--text);
+    font-size: clamp(1.8rem, 7vw, 2.6rem);
+    line-height: 1.05;
+    letter-spacing: 0;
+}
+
+.intro-copy,
+.intro-list {
+    color: var(--muted);
+    font-size: 0.98rem;
+    line-height: 1.55;
+}
+
+.intro-list {
+    margin: 0;
+    padding-left: 18px;
+}
+
+.intro-list li + li {
+    margin-top: 6px;
+}
+
+.primary-button {
+    min-height: 42px;
+    margin-top: 2px;
+    padding: 0 16px;
+    border: 1px solid rgba(255, 210, 63, 0.42);
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(255, 210, 63, 0.95), rgba(94, 234, 212, 0.9));
+    color: #10130f;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 14px 26px rgba(255, 210, 63, 0.14);
+    transition:
+        transform 140ms ease,
+        box-shadow 140ms ease;
+}
+
+.primary-button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 16px 30px rgba(94, 234, 212, 0.16);
+}
+
+.primary-button:focus-visible {
+    outline: none;
+    box-shadow:
+        0 0 0 2px rgba(255, 210, 63, 0.28),
+        0 16px 30px rgba(94, 234, 212, 0.16);
 }
 
 .sound-icon {

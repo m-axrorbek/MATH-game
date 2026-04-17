@@ -2,21 +2,29 @@ import {
     elappShell,
     elbox,
     eldifficultySelect,
+    elintroOverlay,
     elloader,
     elloaderText,
     elmMathProblem,
     elsettingsPanel,
     elsettingsToggle,
     elsoundToggle,
+    elstartGameButton,
     elstatusText,
+    eltimerBar,
+    eltimerText,
     elwinAudio,
     elwrongAudio
 } from "./html-elements.js";
 
 const BOARD_SIZE = 16;
 const GRID_COLUMNS = 4;
+const QUESTION_SECONDS = 10;
+const QUESTION_MS = QUESTION_SECONDS * 1000;
+const MAX_WRONG_ATTEMPTS = 3;
 const LOADER_DELAY = 320;
 const CORRECT_FEEDBACK_DELAY = 850;
+const REVEAL_FEEDBACK_DELAY = 1000;
 const QUICK_RESET_DELAY = 240;
 const FLASH_DELAY = 260;
 
@@ -24,9 +32,14 @@ const state = {
     difficulty: "medium",
     activeIndex: 0,
     locked: true,
+    started: false,
     soundEnabled: true,
     keyboardMode: false,
     roundTimer: 0,
+    questionTimer: 0,
+    countdownTimer: 0,
+    questionDeadline: 0,
+    wrongAttempts: 0,
     flashTimer: 0,
     currentProblem: null,
     currentChoices: []
@@ -85,6 +98,49 @@ function clearRoundTimer() {
     }
 }
 
+function clearQuestionTimer() {
+    if (state.questionTimer) {
+        window.clearTimeout(state.questionTimer);
+        state.questionTimer = 0;
+    }
+
+    if (state.countdownTimer) {
+        window.clearInterval(state.countdownTimer);
+        state.countdownTimer = 0;
+    }
+}
+
+function updateTimerUI(secondsLeft = QUESTION_SECONDS, ratio = 1) {
+    const safeSeconds = Math.max(0, Math.min(QUESTION_SECONDS, secondsLeft));
+    const safeRatio = Math.max(0, Math.min(1, ratio));
+
+    eltimerText.textContent = `${safeSeconds}s`;
+    eltimerBar.style.transform = `scaleX(${safeRatio})`;
+    eltimerBar.classList.toggle("is-low", safeSeconds <= 3);
+}
+
+function startQuestionTimer() {
+    clearQuestionTimer();
+
+    state.questionDeadline = Date.now() + QUESTION_MS;
+
+    const tick = () => {
+        const remainingMs = Math.max(0, state.questionDeadline - Date.now());
+        const secondsLeft = Math.ceil(remainingMs / 1000);
+
+        updateTimerUI(secondsLeft, remainingMs / QUESTION_MS);
+
+        if (remainingMs <= 0 && state.countdownTimer) {
+            window.clearInterval(state.countdownTimer);
+            state.countdownTimer = 0;
+        }
+    };
+
+    tick();
+    state.countdownTimer = window.setInterval(tick, 100);
+    state.questionTimer = window.setTimeout(handleTimeExpired, QUESTION_MS);
+}
+
 function clearFlashState() {
     if (state.flashTimer) {
         window.clearTimeout(state.flashTimer);
@@ -119,6 +175,7 @@ function syncDifficultySelect() {
 
 function showLoader(message) {
     clearRoundTimer();
+    clearQuestionTimer();
     elloaderText.textContent = message;
     elloader.classList.add("is-visible");
     elloader.setAttribute("aria-hidden", "false");
@@ -127,6 +184,15 @@ function showLoader(message) {
 function hideLoader() {
     elloader.classList.remove("is-visible");
     elloader.setAttribute("aria-hidden", "true");
+}
+
+function hideIntro() {
+    if (document.activeElement === elstartGameButton) {
+        elstartGameButton.blur();
+    }
+
+    elintroOverlay.classList.remove("is-visible");
+    elintroOverlay.setAttribute("aria-hidden", "true");
 }
 
 function prepareAudio() {
@@ -340,6 +406,7 @@ async function loadRound(options = {}) {
 
     state.locked = true;
     clearRoundTimer();
+    clearQuestionTimer();
     clearFlashState();
 
     if (withLoader) {
@@ -353,6 +420,8 @@ async function loadRound(options = {}) {
     state.currentChoices = createChoices(state.currentProblem.result, state.difficulty);
     state.activeIndex = 0;
     state.keyboardMode = false;
+    state.wrongAttempts = 0;
+    updateTimerUI();
     [elwinAudio, elwrongAudio].forEach(stopSound);
     renderBoard();
 
@@ -361,6 +430,7 @@ async function loadRound(options = {}) {
     }
 
     state.locked = false;
+    startQuestionTimer();
 }
 
 function scheduleNextRound(delay) {
@@ -373,8 +443,24 @@ function scheduleNextRound(delay) {
     }, delay);
 }
 
+async function startGame() {
+    if (state.started) {
+        return;
+    }
+
+    state.started = true;
+    hideIntro();
+    setStatus("O'yin boshlandi.");
+
+    await loadRound({
+        withLoader: true,
+        loaderMessage: "Birinchi savol yuklanmoqda..."
+    });
+}
+
 async function handleCorrectAnswer(button) {
     state.locked = true;
+    clearQuestionTimer();
     button.classList.add("is-correct");
     flashShell("is-success");
 
@@ -387,7 +473,44 @@ async function handleCorrectAnswer(button) {
     scheduleNextRound(state.soundEnabled ? CORRECT_FEEDBACK_DELAY : QUICK_RESET_DELAY);
 }
 
+function revealCorrectAnswer({
+    statusMessage = `To'g'ri javob: ${state.currentProblem.result}`,
+    playFeedback = true
+} = {}) {
+    state.locked = true;
+    clearRoundTimer();
+    clearQuestionTimer();
+
+    getAnswerButtons().forEach((item) => {
+        item.disabled = true;
+
+        if (Number(item.dataset.value) === state.currentProblem.result) {
+            item.classList.add("is-correct");
+        }
+    });
+
+    flashShell("is-error");
+    setStatus(statusMessage);
+
+    if (playFeedback) {
+        playSound(elwrongAudio);
+    }
+
+    scheduleNextRound(REVEAL_FEEDBACK_DELAY);
+}
+
+function handleTimeExpired() {
+    if (state.locked) {
+        return;
+    }
+
+    revealCorrectAnswer({
+        statusMessage: `Vaqt tugadi. To'g'ri javob: ${state.currentProblem.result}`
+    });
+}
+
 function handleWrongAnswer(button) {
+    state.wrongAttempts += 1;
     button.disabled = true;
     button.classList.add("is-wrong");
     elbox.classList.add("is-shaking");
@@ -399,6 +522,14 @@ function handleWrongAnswer(button) {
 
     setStatus("Noto'g'ri javob.");
     playSound(elwrongAudio);
+
+    if (state.wrongAttempts >= MAX_WRONG_ATTEMPTS) {
+        revealCorrectAnswer({
+            statusMessage: `To'g'ri javob: ${state.currentProblem.result}`,
+            playFeedback: false
+        });
+        return;
+    }
 
     const remainingButtons = getAnswerButtons().filter((item) => !item.disabled);
     if (!remainingButtons.length) {
@@ -566,6 +697,12 @@ function attachEvents() {
     });
 
     eldifficultySelect.addEventListener("change", (event) => {
+        if (!state.started) {
+            state.difficulty = event.target.value;
+            setStatus(`${DIFFICULTY[state.difficulty].label} daraja tanlandi.`);
+            return;
+        }
+
         if (state.locked) {
             syncDifficultySelect();
             return;
@@ -579,20 +716,26 @@ function attachEvents() {
         updateSoundButton();
         setStatus(state.soundEnabled ? "Ovoz yoqildi." : "Ovoz o'chirildi.");
     });
+
+    elstartGameButton.addEventListener("click", () => {
+        startGame().catch(() => {
+            state.started = false;
+            state.locked = true;
+            setStatus("O'yinni boshlashda xatolik yuz berdi.");
+        });
+    });
 }
 
 async function init() {
     prepareAudio();
     syncDifficultySelect();
     updateSoundButton();
+    updateTimerUI();
     attachEvents();
+    hideLoader();
 
-    await loadRound({
-        withLoader: true,
-        loaderMessage: "O'yin yuklanmoqda..."
-    });
-
-    setStatus("Savol tayyor.");
+    setStatus("O'yinni boshlashga tayyor.");
+    elstartGameButton.focus({ preventScroll: true });
 }
 
 init();

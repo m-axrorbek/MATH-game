@@ -10,6 +10,10 @@ const elsoundToggle = document.getElementById("soundToggle");
 const eldifficultySelect = document.getElementById("difficultySelect");
 const elsettingsToggle = document.getElementById("settingsToggle");
 const elsettingsPanel = document.getElementById("settingsPanel");
+const eltimerText = document.getElementById("timerText");
+const eltimerBar = document.getElementById("timerBar");
+const elintroOverlay = document.getElementById("introOverlay");
+const elstartGameButton = document.getElementById("startGameButton");
 
 export {
     elappShell,
@@ -23,5 +27,9 @@ export {
     elsoundToggle,
     eldifficultySelect,
     elsettingsToggle,
-    elsettingsPanel
+    elsettingsPanel,
+    eltimerText,
+    eltimerBar,
+    elintroOverlay,
+    elstartGameButton
 };

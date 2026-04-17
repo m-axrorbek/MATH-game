@@ -1,7 +1,7 @@
 {
   "scripts": {
-    "build": "npx tailwindcss -i ./css/style.css -o ./css/output.css",
-    "game": "npx tailwindcss -i ./css/style.css -o ./css/output.css --watch",
+    "build": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./css/style.css -o ./css/output.css",
+    "game": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./css/style.css -o ./css/output.css --watch",
     "serve": "node preview-server.js"
   },
   "devDependencies": {
