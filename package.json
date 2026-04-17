@@ -1,6 +1,6 @@
 {
   "scripts": {
-    "build": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./css/style.css -o ./css/output.css",
+    "build": "node scripts/build.js",
     "game": "node ./node_modules/@tailwindcss/cli/dist/index.mjs -i ./css/style.css -o ./css/output.css --watch",
     "serve": "node preview-server.js"
   },
