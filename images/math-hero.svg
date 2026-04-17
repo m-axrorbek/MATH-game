@@ -1,0 +1,17 @@
+<svg width="320" height="320" viewBox="0 0 320 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="320" height="320" rx="32" fill="#08111A"/>
+  <circle cx="88" cy="88" r="56" fill="#143847"/>
+  <circle cx="230" cy="86" r="42" fill="#3A2B12"/>
+  <circle cx="232" cy="224" r="64" fill="#103329"/>
+  <circle cx="94" cy="226" r="38" fill="#1F2138"/>
+  <rect x="64" y="52" width="48" height="48" rx="12" fill="#1EC8B1"/>
+  <rect x="196" y="58" width="40" height="40" rx="10" fill="#F7B538"/>
+  <rect x="196" y="198" width="52" height="52" rx="12" fill="#48D597"/>
+  <rect x="76" y="204" width="36" height="36" rx="9" fill="#FF7A59"/>
+  <path d="M88 66V86M78 76H98" stroke="#08111A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M204 78H228" stroke="#08111A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M206 212L238 244M238 212L206 244" stroke="#08111A" stroke-width="8" stroke-linecap="round"/>
+  <path d="M84 214H104M84 230H104" stroke="#08111A" stroke-width="8" stroke-linecap="round"/>
+  <text x="142" y="144" fill="#F6FBFF" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700">8 x 6</text>
+  <text x="124" y="184" fill="#9FB2C5" font-family="Segoe UI, Arial, sans-serif" font-size="22" font-weight="600">48</text>
+</svg>
